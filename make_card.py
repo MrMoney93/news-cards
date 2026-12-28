@@ -58,12 +58,13 @@ def wrap(d, text, f, maxw):
     return lines
 
 
-def draw_line_rtl(d, x_right, y_mid, line, f, color, num_color):
-    """Draw words right-to-left so words with digits can be coloured gold."""
+def draw_line_rtl(d, x_center, y_mid, line, f, color, num_color):
+    """Draw a centered line word by word, right-to-left, so words with digits can be gold."""
     sp = width(d, "ا ا", f) - 2 * width(d, "ا", f)
-    x = x_right
-    for w in line.split():
-        ww = width(d, w, f)
+    words = line.split()
+    widths = [width(d, w, f) for w in words]
+    x = x_center + (sum(widths) + sp * (len(words) - 1)) / 2
+    for w, ww in zip(words, widths):
         c = num_color if NUM.search(w) else color
         d.text((x, y_mid), w, font=f, fill=c, anchor="rm", **AR)
         x -= ww + sp
@@ -214,12 +215,14 @@ def main(headline, category, date, out, bg=None):
         lh = int(size * 1.6)
         if len(lines) * lh <= a_bot - a_top:
             break
-    y = a_top + (a_bot - a_top - len(lines) * lh) / 2
+    # headline + underline are centered in the panel, both ways
+    xc = (px0 + px1) / 2
+    y = (py0 + py1 - len(lines) * lh - 16) / 2
     for ln in lines:
-        draw_line_rtl(d, px1 - inner, y + lh / 2, ln, hf, OFFWHITE, GOLD)
+        draw_line_rtl(d, xc, y + lh / 2, ln, hf, OFFWHITE, GOLD)
         y += lh
     # kraft underline accent
-    d.rectangle((px1 - inner - 180, y + 6, px1 - inner, y + 16), fill=KRAFT)
+    d.rectangle((xc - 90, y + 6, xc + 90, y + 16), fill=KRAFT)
 
     img.convert("RGB").save(out, "PNG", optimize=True)
 
